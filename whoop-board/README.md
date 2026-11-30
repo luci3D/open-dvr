@@ -9,25 +9,57 @@ Status: **concept, 2026-11-30.** No schematic yet. The weights below are estimat
 | Topic | Decision | Why |
 |---|---|---|
 | Features | **Video + audio recorder.** IMU footprint on the board, fitted as an option | The IMU adds about 0.02 g and a 2.5 x 3 mm footprint, so Gyroflow stays possible at almost no cost. No WiFi on the board |
-| Storage for recordings | **microSD in a hinged (flip-lid) socket** | NAND prices and stock are bad and getting worse (see [Supply](#supply-2026-11)). The pilot buys the card, so storage isn't on our BOM. A hinged lid holds the card better in crashes than push-push |
+| Storage for recordings | **microSD in a hinged (flip-lid) socket, the same part as the full-size board**, soldered by hand | NAND prices and stock are bad and getting worse (see [Supply](#supply-2026-11)). The pilot buys the card, so storage isn't on our BOM. A hinged lid holds the card better in crashes than push-push. One socket part for both boards: one footprint, one part to stock. Hand-soldering it means JLC only assembles one side |
 | Storage for the OS | **Small SPI flash** (16 MB NOR class, like the W25Q128 on the COOAI board) | Any blank card works, and firmware updates don't depend on the card. About 0.04 g and well under $1 |
-| Lighter version | **SD NAND variant, later and optional** | About 0.55 g lighter, but not worth carrying the NAND price risk at release. Same SD bus and software, so it's only a layout change ([NAND variant](#nand-variant-optional-later)) |
+| Power | **1S and 2S packs:** 2.8–8.8 V in (see [Power](#power-1s-and-2s)) | 65 mm whoops are mostly 1S; 75 mm whoops are 1S or 2S |
+| Power wiring | **Solder pads on the board** (BAT+, GND). Wires go to the AIO's battery pads, or to a pigtail adapter on the battery connector | No connector on the board. The pigtail keeps the AIO untouched |
+| Video wiring | **Solder pads on the board** (VID, VG): short wires, VID twisted with VG, to the AIO's camera pad | Same parallel tap as the decoder board: unterminated by default, pseudo-differential with VG |
+| Controls | **One small button + one LED.** Records from power-up; tap to stop or start, like stage 1 | A compact SMD tact switch is about 0.02 g |
+| USB | **Test pads only** (VBUS, D+, D−, GND, plus a maskrom pad), for development and recovery with a pogo-pin clip. Pilots update firmware from the SD card | See [USB](#usb). The card is the offload path, so pilots never need USB |
+| Lighter version | **SD NAND variant, later and optional** | About 0.6 g lighter, but not worth carrying the NAND price risk at release. Same SD bus and software, so it's only a layout change ([NAND variant](#nand-variant-optional-later)) |
 
 ## Planned (proposed, not yet confirmed)
 
-- **Power:** straight from 1S (about 2.9–4.4 V), not the AIO's 5 V pad, which is often weak and noisy on whoops. The rails must hold up while the pack sags on punch-outs (see open questions).
-- **Connection to the quad:** a flex tail or short wires soldered to the AIO pads (Video, video ground sense VG, VBAT, GND). No connector.
-- **Offload:** pull the card. USB 2.0 on bare pads (no connector, 0 g) for firmware, development and USB mass storage through a pigtail. A USB WiFi dongle in host mode is possible later, off the quad.
-- **PCB:** 4 layers, 0.6 mm, about 15 x 17 mm (set by the socket). The socket on the bottom, everything else on top.
-- **Controls:** records from power-up, one LED, no button.
-- **Video input:** same as the decoder board: parallel tap on the camera → FC line, unterminated by default, pseudo-differential with VG.
+- **PCB:** 4 layers, 0.6 mm, about 15 x 17 mm (set by the socket). The socket on the bottom (soldered by hand), everything else on top (assembled by JLC).
+- A USB WiFi dongle in host mode is possible later, off the quad, through the USB pads.
 
 ```
-AIO camera pad ──(flex tail: Video + VG)──► TP9950 ──MIPI 2 lanes──► RV1103 ──► H.264/H.265 ──► microSD (hinged socket)
-1S VBAT ──► regulators (3.3 V, 1.8 V, 1.2 V, 0.9 V core)       ▲  SPI NOR (OS)
-MEMS mic ──► RV1103 built-in codec ────────────────────────────┘  IMU (optional) ──SPI──► RV1103
-USB pads ◄──► RV1103 OTG (mass storage / firmware)
+AIO camera pad ──(VID + VG, twisted)──► TP9950 ──MIPI 2 lanes──► RV1103 ──► H.264/H.265 ──► microSD (hinged socket)
+1S/2S battery ──(BAT+, GND)──► buck-boost 3.3 V ──► 1.8 / 1.2 / 0.9 V   ▲  SPI NOR (OS)
+MEMS mic ──► RV1103 built-in codec ──────────────────────────────────────┘  IMU (optional) ──SPI──► RV1103
+Button, LED ◄──► RV1103 GPIO            USB test pads ◄──► RV1103 OTG (development, maskrom recovery)
 ```
+
+## Power (1S and 2S)
+
+| | Voltage |
+|---|---|
+| 1S sagging on a punch-out | down to about 2.8–3.0 V |
+| 2S HV fully charged | 8.7 V (2 x 4.35 V) |
+| **Input range to design for** | **2.8–8.8 V**; parts rated 16 V or more for margin |
+
+- **First stage: a wide-input buck-boost to 3.3 V** (TPS63070 class: 2–16 V in, small QFN and one inductor).
+  - A plain buck can't make 3.3 V from a sagging 1S pack.
+  - A low-voltage buck-boost (5.5 V max in) doesn't survive 2S.
+  - One buck-boost covers both. It keeps 3.3 V steady through 1S sag, which the TP9950 needs (its AVDD33 minimum is 3.15 V).
+- **From 3.3 V:** small bucks for the 0.9 V core and the TP9950's 1.2 V, and an LDO for 1.8 V. The 3.3 V rail carries only about 0.25 A (the whole board is about 0.7 W).
+- **Input protection:**
+  - Reverse polarity: a P-MOSFET rated 20 V or more, with a gate rated well above 8.8 V or a zener gate clamp. A swapped wire on the pads must not kill the board.
+  - A TVS with a standoff voltage just above 8.8 V.
+  - Bulk capacitance at the pads.
+- **Brownout:** below about 2.8 V the board just loses power. The MPEG-TS clips are power-cut safe already.
+- **Wires:** 30–32 AWG is plenty (under 0.3 A). Soldering straight to the AIO's battery pads is the lightest option. A pigtail on the battery connector adds the connector's weight to the quad, but not to the board.
+
+## USB
+
+**A PCB edge can't be the USB plug on this board.**
+- A USB-A plug made from the board edge needs a board about 2.0–2.4 mm thick (or a shim), which is heavier than a real connector.
+- A USB-C plug can't be made from a board edge at all: a board-edge tongue is the receptacle side, and a plug needs a metal shell and spring contacts.
+
+So the USB pins are just test pads.
+- Developers reach them with a pogo-pin clip, which needs no soldering.
+- A maskrom pad next to them lets a bricked board be reflashed over USB.
+- Pilots update firmware by putting the update file on the SD card.
 
 ## Weight budget (estimates)
 
@@ -36,16 +68,17 @@ USB pads ◄──► RV1103 OTG (mass storage / firmware)
 | RV1103G1 SoC (QFN-88, 9 x 9 mm) | 0.15 | 0.15 |
 | TP9950 decoder (QFN-40, 5 x 5 mm) | 0.05 | 0.05 |
 | Crystals, 24 + 27 MHz (2016 size) | 0.02 | 0.02 |
-| Regulators, 4 small ICs + 3 inductors | 0.07 | 0.07 |
+| Regulators: buck-boost + 2 bucks + LDO, 3 inductors | 0.09 | 0.09 |
 | Passives (about 60, mostly 0201/0402) | 0.06 | 0.06 |
 | Mic (LGA, about 4 x 3 mm) | 0.02 | 0.02 |
-| ESD, LED, reverse-polarity FET | 0.02 | 0.02 |
+| ESD, TVS, LED, reverse-polarity FET | 0.02 | 0.02 |
+| Button (compact SMD tact switch) | 0.02 | 0.02 |
 | Solder | 0.03 | 0.03 |
-| Flex tail or short wires, no connector | 0.05 | 0.05 |
+| Wires: VID, VG, BAT+, GND, 30–32 AWG, about 3 cm each | 0.10 | 0.10 |
 | OS flash | SPI NOR **0.04** | none (OS on the NAND) |
 | Storage | Hinged socket **0.30** + card **0.25** | SD NAND LGA-8 **0.09** |
 | PCB, 4 layers, 0.6 mm (about 0.17 g/cm²) | 15 x 17 mm: **0.43** | 13 x 15 mm: **0.33** |
-| **Total** | **≈ 1.5 g** (1.35–1.85) | **≈ 0.9 g** (0.75–1.1) |
+| **Total** | **≈ 1.6 g** (1.4–1.95) | **≈ 1.0 g** (0.85–1.2) |
 | IMU fitted | +0.02 | +0.02 |
 
 All values in grams.
@@ -98,7 +131,7 @@ The camera's analog signal sets the quality limit; the DVR's job is to lose noth
 ## NAND variant (optional, later)
 
 - **Storage:** SD NAND on the same SD bus, soldered down. The OS and the recordings share the chip, so no SPI flash.
-- **Weight:** about 0.9 g, against about 1.5 g for the SD board.
+- **Weight:** about 1.0 g, against about 1.6 g for the SD board.
 - **Parts (LCSC listing snapshots, 2026-11; names are in gigabits):**
 
 | Raw size | Usable | Example parts | Package | Price, 1–100 pcs |
@@ -140,14 +173,14 @@ Home reflow:
 - LCSC directly for passives and crystals.
 - AliExpress for connectors and tools, not for memory or SoCs.
 - A JLC stencil with every board order: the 0.4 mm-pitch QFN-88 needs paste through a stencil.
-- **Plan: partial assembly,** like the decoder board. JLC places the passives, regulators, RV1103 and socket; we solder only the consigned parts at home.
+- **Plan: partial assembly,** like the decoder board. JLC assembles the top side (passives, regulators, RV1103); we solder the consigned parts and the SD socket at home. Solder the socket with an iron or hot air, not on a hot plate, which would reflow the top side too.
 
 ## Open questions
 
-- [ ] **Hinged socket part:** height, footprint, weight, and which way the lid opens on a mounted board. Does JLC stock one?
+- [ ] **Hinged socket part, shared with the full-size board:** part number, height, footprint, weight, and which way the lid opens on a mounted board.
 - [ ] **SPI flash size:** does a minimal RV1103 image fit in 16 MB NOR, or does it need 32 MB? Confirm the RV1103 boots from SPI NOR.
-- [ ] **Two-sided assembly:** JLC's price for both sides against hand-soldering the socket.
-- [ ] **1S power tree:** how to keep 3.3 V up when the pack sags to about 3.0 V (the TP9950's AVDD33 minimum is 3.15 V): buck-boost, or a lower analog rail? Brownout handling.
+- [ ] **Buck-boost part:** a 2–16 V-in buck-boost that JLC stocks, its efficiency at 3 V and 8.4 V in, and the smallest inductor that handles the peak current at 2.8 V in.
+- [ ] **Button:** pick the switch (size, actuation force, side or top press) and where it sits on a mounted board.
 - [ ] **SD I/O voltage:** 3.3 V default speed, or 1.8 V UHS? Check the RV1103's SD pin domain.
 - [ ] **Bitrate test** (above), then the `config.txt` defaults.
 - [ ] **TP9950 comb filter and luma settings** for CVBS.
