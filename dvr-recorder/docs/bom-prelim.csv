@@ -10,7 +10,7 @@ common,7,3.3V buck from 5V input 2A (2.5-5.5V in),SY8089A1 / TLV62569 class,1,0.
 common,8,Core buck 5V to 0.9V,SY8089 / TLV62569 class,1,0.30,0.30,yes,
 common,9,1.8V rail,buck or LDO,1,0.25,0.25,yes,
 common,10,Inductors,2.2-10uH,3,0.15,0.45,yes,
-common,11,microSD socket push-push,generic,1,0.30,0.30,yes,
+common,11,microSD socket hinged,Molex 47219-2001,1,1.50,1.50,yes,Same part as the whoop board; check the price
 common,12,Microphone analog MEMS high AOP IP57 bottom port,IM73A135V01,1,2.27,2.27,no,Digi-Key qty 1; AOP 135 dB SPL to confirm in datasheet
 common,12b,2.8V LDO for mic,150mA SOT-23-5 LDO,1,0.10,0.10,yes,unless SoC mic bias can supply it
 common,13,FC harness connector (5V GND video in/out),JST-SH 1.0mm 4-6p,1,0.40,0.40,yes,

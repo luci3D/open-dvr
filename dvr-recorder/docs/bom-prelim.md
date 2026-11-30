@@ -32,14 +32,14 @@ Machine-readable copy: [bom-prelim.csv](bom-prelim.csv).
 | 8 | Core buck 5 V → 0.9 V | SY8089 / TLV62569 class | 1 | 0.30 | 0.30 | Est. |
 | 9 | 1.8 V rail (DRAM, decoder IO) | Small buck or LDO | 1 | 0.25 | 0.25 | Est. Decoder may also need its own core rail (check its datasheet) |
 | 10 | Inductors for the buck converters | 2.2–10 µH, 2520/3015 | 3 | 0.15 | 0.45 | Est. |
-| 11 | microSD socket, push-push | Generic | 1 | 0.30 | 0.30 | LCSC, typical |
+| 11 | microSD socket, hinged (decided 2026-11-30, same part as the whoop board) | Molex 47219-2001 | 1 | 1.50 | 1.50 | **Est.** Check the price at LCSC or Farnell |
 | 12 | Microphone, analog MEMS, high overload point, IP57, bottom port | Infineon IM73A135V01 | 1 | 2.27 | 2.27 | Digi-Key qty 1 (RS UK about £1.40 at 20). See Microphone below |
 | 12b | 2.8 V LDO for the mic (supply max 3 V), unless the SoC's mic bias can feed it | 150 mA SOT-23-5 LDO | 1 | 0.10 | 0.10 | Est., LCSC |
 | 13 | FC harness connector (5 V, GND, video in, video out) | JST-SH 1.0 mm 4–6 pin, plus solder pads | 1 | 0.40 | 0.40 | Est. |
 | 14 | Button + status LED | Tactile 3×4 mm + 0603 LED | 1 | 0.20 | 0.20 | Est. |
 | 15 | ESD/TVS protection (5 V input, video lines) | 5 V TVS + ESD diodes | 2 | 0.20 | 0.40 | Est. |
 | 16 | Passives (about 100 resistors and capacitors) | 0402/0603 | ~100 | — | 1.00 | Est. Buying for 2–5 boards means minimum-quantity strips, so the real spend is a few dollars more |
-| | **Common subtotal** | | | | **≈ 16.05** | |
+| | **Common subtotal** | | | | **≈ 17.25** | |
 
 ## Power input
 
@@ -75,7 +75,7 @@ Machine-readable copy: [bom-prelim.csv](bom-prelim.csv).
 | A4 | U.FL (IPEX) antenna connector | Generic | 1 | 0.20 | 0.20 | Est. |
 | A5 | 2.4 GHz antenna, U.FL lead | FPC or dipole | 1 | 1.00 | 1.00 | Est., AliExpress |
 | | **Version A subtotal** | | | | **≈ 2.80** | |
-| | **Version A board total (components)** | | | | **≈ 18.85** | |
+| | **Version A board total (components)** | | | | **≈ 20.05** | |
 
 ## Version B: AIC8800D80 module (SDIO, 2.4 + 5 GHz WiFi 6, Bluetooth 5.4)
 
@@ -85,7 +85,7 @@ Machine-readable copy: [bom-prelim.csv](bom-prelim.csv).
 | B2 | U.FL connector (if the module only has an antenna pad) | Generic | 1 | 0.20 | 0.20 | Est. |
 | B3 | Dual-band 2.4/5 GHz antenna, U.FL lead | FPC | 1 | 1.50 | 1.50 | Est., AliExpress |
 | | **Version B subtotal** | | | | **≈ 5.10** | |
-| | **Version B board total (components)** | | | | **≈ 21.20** | |
+| | **Version B board total (components)** | | | | **≈ 22.40** | |
 
 ## PCB and assembly for a 5-board run (estimates)
 
@@ -98,7 +98,7 @@ Machine-readable copy: [bom-prelim.csv](bom-prelim.csv).
 | Shipping and import | 15–35 | |
 | **Run total excluding components** | **≈ 65–150** | So about **$13–30 per board** for 5 boards |
 
-Rough cost per assembled board for 5 units: **Version A ≈ $36–51, Version B ≈ $39–53.** That's the components above with real minimum-order quantities, plus the fees. Fees dominate at this quantity; at 100+ boards the component totals above become the main cost.
+Rough cost per assembled board for 5 units: **Version A ≈ $37–52, Version B ≈ $40–54.** That's the components above with real minimum-order quantities, plus the fees. Fees dominate at this quantity; at 100+ boards the component totals above become the main cost.
 
 ## PCB layers
 

@@ -43,7 +43,7 @@ Everything below is stage 2.
 |---|---|---|
 | **DIY kit** | The user's own Rockchip dev board (Luckfox Pico RV1103/RV1106 first, Radxa Zero 3W later) + our decoder board (video + mic) + our IMU breakout | People who already own a board or want to build their own |
 | **On-quad DVR, full size** | Our integrated RV1103 + TP2850 + IMU + mic board, 20 x 20 mm mounting | People who want the finished product |
-| **On-quad DVR, whoop** | Same circuit cut down to video + audio (IMU optional), microSD in a hinged socket, SPI flash for the OS, 1S–2S input, about 1.6 g ([whoop-board](whoop-board/)) | 65 mm and 75 mm whoops |
+| **On-quad DVR, whoop** | Same circuit cut down to video + audio (IMU optional), microSD in a hinged socket, SPI flash for the OS, 1S–2S input, about 1.7 g ([whoop-board](whoop-board/)) | 65 mm and 75 mm whoops |
 | **Goggle module (later)** | Radxa Zero 3W (RK3566) + TP2850: records the receiver's video, HDMI out, field-tools launcher | Replacement for stock goggle DVRs |
 
 All of them run **one recorder codebase**.
@@ -152,7 +152,7 @@ Done when: a phone downloads a 3-minute clip as MP4 with its `.gcsv` over the DV
 - 4 layers; keep the analog video input away from the switching regulator and the WiFi antenna; plan for vibration damping of the IMU.
 - **Reverse polarity protection** on the 5-30 V input: a wire swapped on the SH1.0 connector or the solder pads must not kill the board. Start from the decoder board's input (P-MOSFET Q1 + TVS D2, see `decoder-board/`), but that one only sees 5 V: for up to 30 V pick a FET rated well above 30 V and clamp its gate with a zener and resistor (the AO3401A's gate is only rated to 12 V), and use a TVS sized for a 6S pack. Alternatives: an ideal-diode controller (smallest drop, more parts) or a Schottky (simplest, about 0.3-0.4 V drop). Bench-test with the input reversed on a current-limited supply.
 - Full size first (easier), then whoop.
-- **Whoop board** (decided 2026-11-30, design notes in [`whoop-board/`](whoop-board/)): video + audio with an optional IMU, no WiFi on the board, microSD in a hinged socket (the same part as the full-size board), a small SPI NOR for the OS, 1S–2S input on solder pads, one button, USB on test pads only. An SD NAND version about 0.6 g lighter can follow later; it was left out of the first release because of NAND prices.
+- **Whoop board** (decided 2026-11-30, design notes in [`whoop-board/`](whoop-board/)): video + audio with an optional IMU, no WiFi on the board, microSD in a hinged socket (Molex 47219-2001, the same part as the full-size board), a small SPI NOR for the OS, 1S–2S input on solder pads, one button, USB on test pads only. An SD NAND version about 0.7 g lighter can follow later; it was left out of the first release because of NAND prices.
 
 ### Phase 6: Radxa Zero 3W
 - Same recorder on the RK3566 (proves the single codebase).
