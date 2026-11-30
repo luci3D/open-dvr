@@ -368,9 +368,9 @@ powershell -ExecutionPolicy Bypass -File decoder-board\kicad\tools\route\reroute
 ### Look and finish (2026-11-21)
 
 - **Colours:** black solder mask with white silkscreen. Pick the same at JLC when ordering. The board stackup is set to JLC04161H-7628 with those colours ([`tools/stackup.py`](kicad/tools/stackup.py)), so KiCad's 3D view shows the real look.
-- **Back silkscreen:** the luci3D logo (12 mm tall) and "luci3d HARDWARE", under "open-dvr decoder v0.2".
+- **Back silkscreen:** the Tracewinder Labs logo (the maze chip, 12 x 12 mm) and "TRACEWINDER LABS", under "open-dvr decoder v0.2". (Changed 2026-11-30 from the earlier luci3D logo.)
   - The logo is one board-only footprint, LOGO1, so you can drag it around in KiCad. It also stays out of the schematic, the BOM and the placement file.
-  - It is made from [`art/luci3d-logo.png`](kicad/art/luci3d-logo.png): [`tools/logo/vectorize.py`](kicad/tools/logo/vectorize.py) traces the white strokes and thickens any stroke under 0.16 mm (JLC's silkscreen minimum is 0.15 mm). [`tools/logo/place_logo.py`](kicad/tools/logo/place_logo.py) then places it and saves a copy to `lib/open-dvr.pretty` for other boards.
+  - It is made from [`art/tracewinder-logo.png`](kicad/art/tracewinder-logo.png), a 48 x 48 pixel drawing, so each pixel is 0.25 mm and the thinnest line is 0.5 mm (JLC's silkscreen minimum is 0.15 mm). [`tools/logo/pixel_logo.py`](kicad/tools/logo/pixel_logo.py) turns the pixels into rectangles, exactly. [`tools/logo/place_logo.py`](kicad/tools/logo/place_logo.py) then places it and saves a copy to `lib/open-dvr.pretty` for other boards. ([`tools/logo/vectorize.py`](kicad/tools/logo/vectorize.py) is still there for drawn, non-pixel logos.)
   - The logo crosses a few vias. They're tented, so the silkscreen prints over them, apart from possible small marks at the via holes.
 - **J3:** no 3D pin-header model. Wires are soldered straight into the holes.
 - **Silkscreen text:** 0.8 mm tall (J3 labels 0.7 mm to fit the 2.54 mm pitch) with 0.15 mm strokes, JLC's minimum line width. `JLCJLCJLCJLC` on the back marks where JLC prints its order number.

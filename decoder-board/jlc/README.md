@@ -8,6 +8,8 @@
 
 They are generated from the board. After any change in KiCad, make them again:
 
+> **Make them again before ordering (2026-11-30):** the back-silkscreen logo changed to the Tracewinder Labs mark, and the Gerbers zip here still has the old logo. The BOM and CPL don't change.
+
 ```powershell
 & "C:\Program Files\KiCad\10.0\bin\python.exe" decoder-board\kicad\tools\jlc_export.py
 ```
